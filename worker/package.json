@@ -6,7 +6,9 @@
   "scripts": {
     "types": "wrangler types --config ../wrangler.jsonc",
     "dev": "pnpm types && wrangler dev --config ../wrangler.jsonc",
+    "predeploy": "pnpm --filter @link-cleaner/web build",
     "deploy": "pnpm types && wrangler deploy --config ../wrangler.jsonc",
+    "predeploy:gate": "pnpm --filter @link-cleaner/web build",
     "deploy:gate": "pnpm types && wrangler deploy --config ../wrangler.jsonc --temporary",
     "pretest": "pnpm types",
     "test": "vitest run"
