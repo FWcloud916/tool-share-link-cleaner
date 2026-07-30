@@ -3,6 +3,11 @@
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-07-16",
   "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    // Custom domain — Cloudflare 會在部署時自動建立 DNS 記錄與 TLS 憑證。
+    // 前提：imfw.dev zone 在同一個 Cloudflare 帳號、該 hostname 沒有既存 DNS 記錄。
+    { "pattern": "link-cleaner.imfw.dev", "custom_domain": true }
+  ],
   "observability": {
     // Deliberately off — see link-cleaner-plan.md §隱私: no request logging.
     "enabled": false
