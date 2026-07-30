@@ -1,0 +1,23 @@
+{
+  "name": "@link-cleaner/worker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "types": "wrangler types --config ../wrangler.jsonc",
+    "dev": "pnpm types && wrangler dev --config ../wrangler.jsonc",
+    "deploy": "pnpm types && wrangler deploy --config ../wrangler.jsonc",
+    "deploy:gate": "pnpm types && wrangler deploy --config ../wrangler.jsonc --temporary",
+    "pretest": "pnpm types",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@link-cleaner/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.19.0",
+    "@cloudflare/workers-types": "^5.20260730.1",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.115.0"
+  }
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>連結清理工具</title>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page__header">
+        <h1>分享連結還原與追蹤碼清理</h1>
+        <p class="page__subtitle">貼上分享連結，自動還原並移除追蹤參數。所有清理都在你的瀏覽器裡完成；只有「還原短連結」這一步會經過伺服器。</p>
+      </header>
+
+      <div id="worker-banner" class="banner" hidden role="status"></div>
+
+      <section class="input-area">
+        <label for="input-url" class="sr-only">貼上連結</label>
+        <textarea
+          id="input-url"
+          placeholder="貼上分享連結，例如 https://www.threads.com/share/BAOPP3LlAR/"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          rows="3"
+        ></textarea>
+      </section>
+
+      <p id="status-line" class="status-line" aria-live="polite"></p>
+
+      <section id="output-area" class="output-area" hidden>
+        <article class="card">
+          <h2 class="card__title">原始連結</h2>
+          <p class="card__url" id="original-url"></p>
+        </article>
+
+        <article class="card card--primary">
+          <h2 class="card__title">
+            已清理
+            <span id="cleaned-badge" class="badge" hidden></span>
+            <span id="cleaned-spinner" class="spinner" hidden aria-hidden="true"></span>
+          </h2>
+          <p class="card__url card__url--primary" id="cleaned-url"></p>
+          <button id="copy-button" class="copy-button" type="button">複製</button>
+        </article>
+
+        <details class="card card--custom">
+          <summary class="card__title">自訂參數</summary>
+          <div class="custom-params-editor">
+            <p class="custom-params-editor__hint">在已清理的連結上加上自己的參數（例如自己要做的 UTM 標記）。同一個參數名稱再加一次會覆蓋舊值。</p>
+            <div class="custom-params-editor__chips" id="custom-params-chips"></div>
+            <div class="custom-params-editor__row">
+              <input type="text" id="custom-param-key" class="text-input" placeholder="參數名稱，例如 utm_source" />
+              <input type="text" id="custom-param-value" class="text-input" placeholder="值" />
+              <button type="button" id="custom-param-add" class="secondary-button">加入</button>
+            </div>
+            <p class="card__url" id="custom-url" hidden></p>
+            <button type="button" id="custom-copy-button" class="copy-button" hidden>複製</button>
+          </div>
+        </details>
+      </section>
+
+      <details class="card card--rules" id="rules-editor">
+        <summary class="card__title">規則表設定（進階）</summary>
+        <div class="rules-editor">
+          <p class="rules-editor__hint">
+            新增規則只影響你這台裝置（存在瀏覽器 localStorage，不會上傳）。輸入框裡若還有連結，儲存後會立即套用新規則重新清理。
+          </p>
+          <div class="rules-editor__row">
+            <input type="text" id="rules-domain" class="text-input" placeholder="網域，例如 example.com" />
+            <select id="rules-kind" class="text-input">
+              <option value="domains">移除這些參數</option>
+              <option value="keep">永遠保留這些參數</option>
+            </select>
+            <input type="text" id="rules-params" class="text-input" placeholder="參數，逗號分隔，例如 ref, foo" />
+            <button type="button" id="rules-add" class="secondary-button">新增規則</button>
+          </div>
+          <div class="rules-editor__list" id="rules-list"></div>
+          <button type="button" id="rules-reset" class="text-button">清空自訂規則，還原成預設</button>
+        </div>
+      </details>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

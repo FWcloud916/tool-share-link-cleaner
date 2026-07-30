@@ -1,0 +1,9 @@
+{
+  "name": "tool-share-link-cleaner",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.8.0",
+  "engines": {
+    "node": ">=20"
+  }
+}

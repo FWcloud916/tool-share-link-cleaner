@@ -1,0 +1,305 @@
+:root {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --border: #e2e2e6;
+  --text: #1a1a1e;
+  --text-muted: #6b6b73;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --danger-bg: #fff4e5;
+  --danger-border: #f0b429;
+  --danger-text: #7a4b00;
+  --del: #b3261e;
+  --radius: 12px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121214;
+    --surface: #1c1c1f;
+    --border: #303035;
+    --text: #f0f0f2;
+    --text-muted: #9a9aa2;
+    --accent: #5b8def;
+    --accent-contrast: #0b1220;
+    --danger-bg: #2a2010;
+    --danger-border: #a97a1c;
+    --danger-text: #f0c674;
+    --del: #ff8a80;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.page__header h1 {
+  font-size: 1.4rem;
+  margin: 0 0 8px;
+}
+
+.page__subtitle {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0 0 20px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.banner {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+}
+
+textarea#input-url {
+  width: 100%;
+  resize: vertical;
+  min-height: 76px;
+  padding: 14px;
+  font-size: 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+}
+
+textarea#input-url:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.status-line {
+  min-height: 1.4em;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 10px 2px 20px;
+}
+
+.status-line[data-tone="error"] {
+  color: var(--del);
+}
+
+.output-area {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Specificity tie-break: `.output-area{display:flex}` and the UA stylesheet's
+   `[hidden]{display:none}` both have specificity 0,1,0 — without this rule,
+   ours wins the cascade tie purely by loading later, silently defeating the
+   `hidden` attribute main.ts relies on to hide the output area. */
+.output-area[hidden] {
+  display: none;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.card--primary {
+  border-color: var(--accent);
+}
+
+.card__title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card__url {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  margin: 0;
+  transition: opacity 0.15s ease;
+}
+
+.card__url--primary {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.card__url del {
+  color: var(--del);
+  text-decoration-thickness: 1.5px;
+}
+
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-radius: 999px;
+  padding: 2px 8px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--text-muted) 30%, transparent);
+  border-top-color: var(--accent);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.copy-button {
+  border: none;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.copy-button:active {
+  transform: translateY(1px);
+}
+
+.copy-button[data-copied="true"] {
+  background: #22a55e;
+}
+
+.card--custom summary,
+.card--rules summary {
+  cursor: pointer;
+}
+
+.custom-params-editor,
+.rules-editor {
+  margin-top: 10px;
+}
+
+.custom-params-editor__hint,
+.rules-editor__hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+}
+
+.custom-params-editor__chips,
+.rules-editor__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 999px;
+  padding: 4px 6px 4px 10px;
+  font-size: 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.chip__remove {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.chip__remove:hover {
+  color: var(--del);
+}
+
+.custom-params-editor__row,
+.rules-editor__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.text-input {
+  flex: 1 1 120px;
+  min-width: 0;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+}
+
+.secondary-button {
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.text-button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.rules-editor__entry {
+  font-size: 0.8rem;
+}

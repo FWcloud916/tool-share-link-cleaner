@@ -1,0 +1,20 @@
+{
+  "global": ["utm_*", "fbclid", "gclid", "ref", "ref_src", "share_id"],
+  "domains": {
+    "threads.com": ["xmt", "slof", "igsh", "mid"],
+    "threads.net": ["xmt", "slof", "igsh", "mid"],
+    "instagram.com": ["igshid", "img_index"],
+    "x.com": ["s", "t"],
+    "twitter.com": ["s", "t"],
+    "youtube.com": ["si", "pp"],
+    "facebook.com": ["mibextid", "rdid"]
+  },
+  "keep": {
+    "youtube.com": ["v", "t", "list", "start"],
+    "github.com": ["tab", "q"]
+  },
+  "resolveNeeded": ["/share/", "/t/", "t.co", "bit.ly", "reurl.cc", "lihi.cc"],
+  "canonicalize": {
+    "threads.net": "threads.com"
+  }
+}
