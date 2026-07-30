@@ -21,6 +21,11 @@ describe("/api/resolve input validation", () => {
     expect(await res.json()).toEqual({ error: "invalid_url" });
   });
 
+  it("marks every API response noindex via X-Robots-Tag", async () => {
+    const res = await run("/api/resolve");
+    expect(res.headers.get("x-robots-tag")).toBe("noindex");
+  });
+
   it("400s on a private-IP target (http://127.0.0.1/)", async () => {
     const res = await run(`/api/resolve?u=${encodeURIComponent("http://127.0.0.1/")}`);
     expect(res.status).toBe(400);

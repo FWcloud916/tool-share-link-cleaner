@@ -1,6 +1,6 @@
 # tool-share-link-cleaner — Progress
 
-> **Last session:** 2026-07-30 · commit `none — repo not yet initialized (git init pending as a separate step)` · tests: passing (26 core + 19 worker, run this session)
+> **Last session:** 2026-07-30 · commit `f4167b7`+ (SEO work uncommitted at write time; see Done) · tests: passing (26 core + 20 worker, run this session)
 
 ## Now (WIP = 1)
 
@@ -27,6 +27,15 @@ started, so there is no active work unit.
 - P3 — `apps/web` static UI: paste → resolve → clean → copy, with skeleton/success/
   failure/degraded states (link-cleaner-plan.md §10)
 - P4 — custom-param builder + rules-table editor UI in `apps/web`
+- Deployment — live at https://link-cleaner.imfw.dev (custom domain, workers.dev
+  disabled); GitHub repo `FWcloud916/tool-share-link-cleaner`; GitHub Actions deploy
+  workflow exists but its Cloudflare account token still needs account-level
+  `Workers Scripts: Edit` (zone-scoped token failed with auth error 10000)
+- SEO P1+P2 (2026-07-30) — meta/OG/canonical tags, JSON-LD (WebApplication +
+  FAQPage), `robots.txt` + `sitemap.xml` + `og-image.png` in `apps/web/public/`,
+  `X-Robots-Tag: noindex` on all `/api/*` responses (worker test #20), on-page
+  content sections (運作原理 + 4-item FAQ + footer with GitHub link); SEO P3
+  (Search Console verification) is a manual dashboard step, not started
 
 All four are documented in [docs/project-overview.md](docs/project-overview.md) and
 [docs/domain-models.md](docs/domain-models.md) (both last updated 2026-07-30, same day

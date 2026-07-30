@@ -303,3 +303,66 @@ textarea#input-url:focus {
 .rules-editor__entry {
   font-size: 0.8rem;
 }
+
+/* --- SEO 內容區塊（運作原理 / FAQ） --- */
+
+.content {
+  margin-top: 40px;
+}
+
+.content h2 {
+  font-size: 1.05rem;
+  margin: 28px 0 12px;
+}
+
+.content p,
+.content li {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.content__steps {
+  padding-left: 1.4em;
+  margin: 0 0 12px;
+}
+
+.content code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.content__faq {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 2px;
+}
+
+.content__faq summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.content__faq p {
+  margin: 10px 0 4px;
+}
+
+.content a,
+.page__footer a {
+  color: var(--accent);
+}
+
+.page__footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

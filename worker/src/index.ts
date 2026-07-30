@@ -15,7 +15,12 @@ const cache = new ResolveCache();
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8" },
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      // API 回應不該出現在搜尋結果；帶著 ?u=<連結> 的 URL 被索引也等於
+      // 把使用者查過的連結公開，SEO 與隱私上都要擋。
+      "x-robots-tag": "noindex",
+    },
   });
 }
 

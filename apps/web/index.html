@@ -3,7 +3,79 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>連結清理工具</title>
+    <title>連結清理工具 — 還原短網址、移除 UTM 與追蹤參數</title>
+    <meta
+      name="description"
+      content="貼上分享連結，自動還原 Threads 等平台的短網址，並移除 utm、fbclid、xmt 等追蹤參數。清理在瀏覽器內完成、不記錄任何連結，開源免費。"
+    />
+    <link rel="canonical" href="https://link-cleaner.imfw.dev/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="連結清理工具" />
+    <meta property="og:title" content="連結清理工具 — 還原短網址、移除 UTM 與追蹤參數" />
+    <meta
+      property="og:description"
+      content="貼上分享連結，自動還原短網址並移除追蹤參數。清理在瀏覽器內完成、不記錄任何連結，開源免費。"
+    />
+    <meta property="og:url" content="https://link-cleaner.imfw.dev/" />
+    <meta property="og:image" content="https://link-cleaner.imfw.dev/og-image.png" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "連結清理工具",
+            "url": "https://link-cleaner.imfw.dev/",
+            "description": "還原分享短網址並移除 UTM 與追蹤參數的免費工具。清理在瀏覽器內完成，不記錄任何連結。",
+            "applicationCategory": "UtilityApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Threads 的分享連結為什麼需要還原？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Threads 的「複製連結」給的是 /share/ 開頭的短連結，開啟後會轉址到真正的貼文網址，並附上 xmt 與 slof 追蹤參數。xmt 是一長串編碼字串，可能包含分享者身分或分享情境。還原並清理後，得到的才是乾淨的貼文網址。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "xmt、fbclid、si 這些參數是什麼？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "它們是各平台附加在網址上的追蹤參數：xmt 與 slof 來自 Threads、fbclid 來自 Facebook、igshid 來自 Instagram、si 來自 YouTube、utm_ 開頭的是通用行銷歸因參數。移除它們不影響開啟內容，但能減少跨站追蹤。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "清理過的連結會失效嗎？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不會。本工具採白名單設計：功能必要的參數永遠保留，只移除已知的追蹤參數。例如 YouTube 的影片 ID（v）與時間戳（t）會保留；同一個 t 參數在 X（Twitter）上是追蹤碼則會移除——規則表按網域分別處理。原始連結也永遠保留可對照。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "我貼上的連結會被記錄嗎？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "參數清理完全在你的瀏覽器內完成，不會離開裝置。只有「還原短連結」需要經過 Cloudflare Worker 轉發一次請求；伺服器不寫任何記錄、沒有持久化儲存，程式碼開源可稽核。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <main class="page">
@@ -60,6 +132,51 @@
         </details>
       </section>
 
+      <section class="content">
+        <h2>運作原理</h2>
+        <ol class="content__steps">
+          <li>貼上連結後，先判斷是否為短連結（例如 Threads 的 <code>/share/</code>、<code>t.co</code>、<code>bit.ly</code>）。</li>
+          <li>需要還原時，由伺服器以非瀏覽器身分發出一次請求，直接讀取轉址目標（0 位元組傳輸、不下載頁面內容），取得真正的網址。</li>
+          <li>依網域規則表移除追蹤參數（<code>utm_*</code>、<code>fbclid</code>、<code>xmt</code>⋯），功能必要的參數以白名單保留。</li>
+        </ol>
+        <p>
+          追蹤常常分兩層藏：一層在短連結的路徑裡，一層在還原後網址的 query 參數上（例如 Threads 的
+          <code>xmt</code> 長編碼字串）。一般只清 UTM 的工具兩層都處理不到，所以「還原」與「清理」必須串在一起做。
+        </p>
+
+        <h2>常見問題</h2>
+        <details class="content__faq">
+          <summary>Threads 的分享連結為什麼需要還原？</summary>
+          <p>
+            Threads 的「複製連結」給的是 <code>/share/</code> 開頭的短連結，開啟後會轉址到真正的貼文網址，並附上
+            <code>xmt</code> 與 <code>slof</code> 追蹤參數。<code>xmt</code> 是一長串編碼字串，可能包含分享者身分或分享情境。還原並清理後，得到的才是乾淨的貼文網址。
+          </p>
+        </details>
+        <details class="content__faq">
+          <summary>xmt、fbclid、si 這些參數是什麼？</summary>
+          <p>
+            它們是各平台附加在網址上的追蹤參數：<code>xmt</code>／<code>slof</code>（Threads）、<code>fbclid</code>（Facebook）、<code>igshid</code>（Instagram）、<code>si</code>（YouTube）、<code>utm_*</code>（通用行銷歸因）。移除它們不影響開啟內容，但能減少跨站追蹤。
+          </p>
+        </details>
+        <details class="content__faq">
+          <summary>清理過的連結會失效嗎？</summary>
+          <p>
+            不會。本工具採白名單設計：功能必要的參數永遠保留，只移除已知的追蹤參數。例如 YouTube 的影片 ID（<code>v</code>）與時間戳（<code>t</code>）會保留；同一個
+            <code>t</code> 在 X（Twitter）上是追蹤碼則會移除——規則表按網域分別處理。原始連結也永遠保留可對照。
+          </p>
+        </details>
+        <details class="content__faq">
+          <summary>我貼上的連結會被記錄嗎？</summary>
+          <p>
+            參數清理完全在你的瀏覽器內完成，不會離開裝置。只有「還原短連結」需要經過 Cloudflare Worker 轉發一次請求；伺服器不寫任何記錄、沒有持久化儲存，<a
+              href="https://github.com/FWcloud916/tool-share-link-cleaner"
+              rel="noopener"
+              >程式碼開源</a
+            >可稽核。
+          </p>
+        </details>
+      </section>
+
       <details class="card card--rules" id="rules-editor">
         <summary class="card__title">規則表設定（進階）</summary>
         <div class="rules-editor">
@@ -79,6 +196,12 @@
           <button type="button" id="rules-reset" class="text-button">清空自訂規則，還原成預設</button>
         </div>
       </details>
+
+      <footer class="page__footer">
+        <a href="https://github.com/FWcloud916/tool-share-link-cleaner" rel="noopener">GitHub 原始碼</a>
+        <span aria-hidden="true">·</span>
+        <span>不記錄任何連結 · 無 cookie · 無廣告</span>
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
