@@ -45,11 +45,37 @@ function load(): void {
   document.head.append(script);
 }
 
+/**
+ * Withdraws consent on a page where gtag.js already ran. gtag.js queues events and
+ * sends them in batches, so an in-page CSP makes the browser refuse what is queued.
+ * The CSP lasts until the next page; 'self' keeps /api/resolve working.
+ */
+let blocked = false;
+function stop(): void {
+  if (window.gtag && !blocked) {
+    blocked = true;
+    const meta = document.createElement("meta");
+    meta.httpEquiv = "Content-Security-Policy";
+    meta.content = "connect-src 'self'; img-src 'self' data: blob:; frame-src 'none'";
+    document.head.append(meta);
+  }
+  // Set on .imfw.dev, so this also clears the ID shared with the other subdomains.
+  const host = location.hostname.split(".");
+  for (const cookie of document.cookie.split(";")) {
+    const name = (cookie.split("=")[0] ?? "").trim();
+    if (!name.startsWith("_ga")) continue;
+    document.cookie = `${name}=; Max-Age=0; path=/`;
+    for (let i = 0; i < host.length - 1; i++) {
+      document.cookie = `${name}=; Max-Age=0; path=/; domain=.${host.slice(i).join(".")}`;
+    }
+  }
+}
+
 const sent = new Set<string>();
 
 /** Sends a parameterless event at most once per page view. */
 export function trackOnce(name: "tool_start" | "tool_result_action"): void {
-  if (!window.gtag || sent.has(name)) return;
+  if (!window.gtag || blocked || sent.has(name)) return;
   sent.add(name);
   window.gtag("event", name);
 }
@@ -70,6 +96,11 @@ export function initAnalytics(): void {
       }
       banner.hidden = true;
       if (value === "granted") load();
+      else stop();
     });
+  });
+  document.getElementById("consent-open")?.addEventListener("click", () => {
+    banner.hidden = false;
+    banner.querySelector<HTMLButtonElement>("[data-consent]")?.focus();
   });
 }
