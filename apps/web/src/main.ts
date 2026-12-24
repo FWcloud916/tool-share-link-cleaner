@@ -1,4 +1,5 @@
 import "./style.css";
+import { initAnalytics, trackOnce } from "./analytics.js";
 import { buildWithCustomParams, clean, needsResolve, parseInput, ParseError } from "@link-cleaner/core";
 import type { CustomParam } from "@link-cleaner/core";
 import { addOverlayParams, getOverlay, loadEffectiveRules, removeOverlayParam, resetOverlay, splitParamList } from "./rules-store.js";
@@ -30,6 +31,10 @@ let requestToken = 0;
 
 let latestCleanedText = "";
 let customParams: CustomParam[] = [];
+
+initAnalytics();
+els.copyButton.addEventListener("click", () => trackOnce("tool_result_action"));
+els.customCopyButton.addEventListener("click", () => trackOnce("tool_result_action"));
 
 wireCopyButton(els.copyButton, () => latestCleanedText);
 wireCopyButton(els.customCopyButton, () => els.customUrl.textContent ?? "");
@@ -74,6 +79,7 @@ async function handleInput(raw: string): Promise<void> {
     throw err;
   }
 
+  trackOnce("tool_start");
   const rules = loadEffectiveRules();
   const cleanedOriginal = clean(parsed.url, rules);
 

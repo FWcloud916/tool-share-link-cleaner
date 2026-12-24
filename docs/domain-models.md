@@ -40,7 +40,7 @@ extension is expected to use `chrome.storage.sync` for the same purpose
 - `keep: Record<string, string[]>` — params that must **never** be stripped for a
   given registrable domain, even if `global` or `domains` would otherwise remove them.
   This is the highest-priority layer — see §2 below.
-- `resolveNeeded: string[]` — path/host substrings (e.g. `"/share/"`, `"t.co"`) that
+- `resolveNeeded: string[]` — path substrings (start with `/`) or hostnames matched exactly or as a parent domain (e.g. `"/share/"`, `"t.co"`) that
   mark a URL as needing redirect resolution before it's canonical.
 - `canonicalize: Record<string, string>` — host → canonical-host rewrites applied
   after resolution (e.g. `"threads.net": "threads.com"`).

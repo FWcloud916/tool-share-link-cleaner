@@ -22,6 +22,27 @@ describe("needsResolve", () => {
   });
 });
 
+describe("needsResolve host matching", () => {
+  const check = (url: string) => needsResolve(new URL(url), DEFAULT_RULES);
+
+  it("flags known shortener hosts and their subdomains", () => {
+    for (const url of ["https://t.co/abc", "https://bit.ly/abc", "https://reurl.cc/abc", "https://lihi.cc/abc", "https://www.bit.ly/abc"]) {
+      expect(check(url), url).toBe(true);
+    }
+  });
+
+  it("does not flag hosts that merely contain a shortener name", () => {
+    for (const url of ["https://www.microsoft.com/a", "https://www.reddit.com/r/x", "https://notbit.ly/abc", "https://bit.ly.example.com/abc"]) {
+      expect(check(url), url).toBe(false);
+    }
+  });
+
+  it("ignores markers that only appear in the query or hash", () => {
+    expect(check("https://example.com/?u=https://bit.ly/abc")).toBe(false);
+    expect(check("https://example.com/page?next=/share/abc#/t/1")).toBe(false);
+  });
+});
+
 describe("mergeRules", () => {
   it("unions keep[] arrays per domain instead of replacing them", () => {
     const merged = mergeRules(DEFAULT_RULES, { keep: { "youtube.com": ["index"] } });

@@ -1,6 +1,6 @@
 # tool-share-link-cleaner — Progress
 
-> **Last session:** 2026-07-30 · commit `f4167b7`+ (SEO work uncommitted at write time; see Done) · tests: passing (26 core + 20 worker, run this session)
+> **Last session:** 2026-12-24 · short-link host matching fix + GA4 with consent + hidden ad slot · tests: passing (29 core + 20 worker, run this session)
 
 ## Now (WIP = 1)
 
@@ -36,6 +36,10 @@ started, so there is no active work unit.
   `X-Robots-Tag: noindex` on all `/api/*` responses (worker test #20), on-page
   content sections (運作原理 + 4-item FAQ + footer with GitHub link); SEO P3
   (Search Console verification) is a manual dashboard step, not started
+- 2026-12-24 — `needsResolve` now matches hostnames (substring match sent e.g.
+  microsoft.com and reddit.com to the Worker); GA4 loaded only after consent, with no
+  pasted data; `ad-slot` placeholder stays `hidden` until AdSense approval. Zone
+  Redirect Rule sends `http://link-cleaner.imfw.dev` to `https`
 
 All four are documented in [docs/project-overview.md](docs/project-overview.md) and
 [docs/domain-models.md](docs/domain-models.md) (both last updated 2026-07-30, same day

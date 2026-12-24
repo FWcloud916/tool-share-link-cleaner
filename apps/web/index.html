@@ -68,7 +68,7 @@
                 "name": "我貼上的連結會被記錄嗎？",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "參數清理完全在你的瀏覽器內完成，不會離開裝置。只有「還原短連結」需要經過 Cloudflare Worker 轉發一次請求；伺服器不寫任何記錄、沒有持久化儲存，程式碼開源可稽核。"
+                  "text": "參數清理完全在你的瀏覽器內完成，不會離開裝置。只有「還原短連結」需要經過 Cloudflare Worker 轉發一次請求；伺服器不寫任何記錄、沒有持久化儲存，程式碼開源可稽核。另外，只有在你按「同意」後，本站才載入 Google Analytics 統計瀏覽與使用次數，你貼上的連結不會傳給它。"
                 }
               }
             ]
@@ -78,6 +78,13 @@
     </script>
   </head>
   <body>
+    <section id="consent" class="consent" aria-label="Cookie 使用選擇" hidden>
+      <p>我們想用 Google Analytics 了解工具有沒有人用，會使用 cookie。你貼上的連結不會傳給它。</p>
+      <div class="consent__actions">
+        <button type="button" class="text-button" data-consent="denied">不同意</button>
+        <button type="button" class="secondary-button" data-consent="granted">同意</button>
+      </div>
+    </section>
     <main class="page">
       <header class="page__header">
         <h1>分享連結還原與追蹤碼清理</h1>
@@ -144,6 +151,9 @@
           <code>xmt</code> 長編碼字串）。一般只清 UTM 的工具兩層都處理不到，所以「還原」與「清理」必須串在一起做。
         </p>
 
+        <!-- 廣告版位：AdSense 審核通過前維持 hidden，不載入任何廣告腳本 -->
+        <aside class="ad-slot" data-slot="tool-below" aria-label="廣告" hidden></aside>
+
         <h2>常見問題</h2>
         <details class="content__faq">
           <summary>Threads 的分享連結為什麼需要還原？</summary>
@@ -173,6 +183,7 @@
               rel="noopener"
               >程式碼開源</a
             >可稽核。
+            另外，只有在你按「同意」後，本站才載入 Google Analytics 統計瀏覽與使用次數（會使用 cookie），你貼上的連結不會傳給它。
           </p>
         </details>
       </section>

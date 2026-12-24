@@ -53,7 +53,16 @@ export function registrableDomain(hostname: string): string {
   return parts.slice(-2).join(".");
 }
 
+/**
+ * Markers starting with "/" match against the path; all others are hostnames and
+ * match that host or its subdomains. Matching the whole URL as a substring would
+ * send unrelated links to the Worker ("microsoft.com" contains "t.co").
+ */
 export function needsResolve(url: URL, rules: RulesTable): boolean {
-  const href = url.toString();
-  return rules.resolveNeeded.some((marker) => href.includes(marker));
+  const host = url.hostname.toLowerCase();
+  return rules.resolveNeeded.some((marker) =>
+    marker.startsWith("/")
+      ? url.pathname.includes(marker)
+      : host === marker || host.endsWith(`.${marker}`),
+  );
 }
