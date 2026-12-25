@@ -352,6 +352,17 @@ textarea#input-url:focus {
 }
 
 .content a,
+.page__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  width: 100%;
+}
+
+.page__links a {
+  padding: 6px 0;
+}
+
 .page__footer a {
   color: var(--accent);
 }
