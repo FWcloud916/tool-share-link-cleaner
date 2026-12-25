@@ -34,6 +34,11 @@ a Vanilla TS + Vite static web UI (`apps/web`), all now implemented end-to-end.
 - MUST update [PROGRESS.md](PROGRESS.md) (state, commit hash, test status) at clock-out
   — it is the repo's system of record for cross-session state, not chat history
 
+## Privacy and consent
+
+- The privacy policy is `https://imfw.dev/privacy/#link-cleaner` (repo `imfw-toolkit`); `/privacy` here is a 301 (`apps/web/public/_redirects`). Before changing what is collected, stored or sent, update that page.
+- The consent choice is the cookie `imfw-consent` on `.imfw.dev`, shared by four sites. `apps/web/src/consent-choice.ts` must stay identical to the copy in `imfw-toolkit`. Rules: `imfw-toolkit/docs/shared-privacy.md`.
+
 ## Read before you work
 
 | Task | Read first |

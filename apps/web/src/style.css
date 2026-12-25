@@ -45,7 +45,7 @@ body {
 .page {
   max-width: 640px;
   margin: 0 auto;
-  padding: 24px 16px 64px;
+  padding: 24px 16px 0;
 }
 
 .page__header h1 {
@@ -368,8 +368,11 @@ textarea#input-url:focus {
 }
 
 .page__footer {
-  margin-top: 40px;
-  padding-top: 16px;
+  /* Same content width as .page: 640px less 16px on each side. */
+  max-width: 608px;
+  width: calc(100% - 32px);
+  margin: 40px auto 0;
+  padding: 16px 0 64px;
   border-top: 1px solid var(--border);
   font-size: 0.8rem;
   color: var(--text-muted);

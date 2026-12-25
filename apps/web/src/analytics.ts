@@ -5,8 +5,12 @@
  * to origin + pathname (no query, no hash), the referrer is dropped, and events
  * carry no parameters derived from input.
  */
+import { loadChoice, saveChoice, watchChoice, type Choice } from "./consent-choice.js";
+
 const GA_ID = "G-GS7VQ93K1G";
-const CONSENT_KEY = "link-cleaner:analytics-consent";
+
+/** True after consent was withdrawn on a page where gtag.js ran. */
+let blocked = false;
 
 type Gtag = (...args: unknown[]) => void;
 declare global {
@@ -16,16 +20,8 @@ declare global {
   }
 }
 
-function readConsent(): string | null {
-  try {
-    return localStorage.getItem(CONSENT_KEY);
-  } catch {
-    return null;
-  }
-}
-
 function load(): void {
-  if (window.gtag || location.hostname !== "link-cleaner.imfw.dev") return;
+  if (window.gtag || blocked || location.hostname !== "link-cleaner.imfw.dev") return;
   window.dataLayer = window.dataLayer ?? [];
   window.gtag = function gtag() {
     // gtag.js requires the arguments object itself, not an array copy.
@@ -50,7 +46,6 @@ function load(): void {
  * sends them in batches, so an in-page CSP makes the browser refuse what is queued.
  * The CSP lasts until the next page; 'self' keeps /api/resolve working.
  */
-let blocked = false;
 function stop(): void {
   if (window.gtag && !blocked) {
     blocked = true;
@@ -82,25 +77,45 @@ export function trackOnce(name: "tool_start" | "tool_result_action"): void {
 
 export function initAnalytics(): void {
   const banner = document.getElementById("consent");
-  const choice = readConsent();
-  if (choice === "granted") load();
-  if (!banner) return;
-  banner.hidden = choice !== null;
-  banner.querySelectorAll<HTMLButtonElement>("[data-consent]").forEach((button) => {
+  const status = document.getElementById("consent-status");
+  const clear = banner?.querySelector<HTMLButtonElement>('[data-consent="clear"]');
+  const opener = document.getElementById("consent-open");
+  /** Kept in memory so the choice still holds for this page when cookies are unavailable. */
+  let current: Choice | null = null;
+
+  function show(open: boolean, message = ""): void {
+    if (!banner || !status || !clear) return;
+    banner.hidden = !open;
+    status.textContent = message;
+    status.hidden = !message;
+    clear.hidden = current === null;
+  }
+  function sync(choice: Choice | null): void {
+    current = choice;
+    if (choice === "granted") load();
+    else if (window.gtag) stop();
+    show(choice === null);
+  }
+
+  banner?.querySelectorAll<HTMLButtonElement>("[data-consent]").forEach((button) => {
     button.addEventListener("click", () => {
-      const value = button.dataset.consent ?? "denied";
-      try {
-        localStorage.setItem(CONSENT_KEY, value);
-      } catch {
-        // Storage unavailable: the choice lasts for this page view only.
-      }
-      banner.hidden = true;
-      if (value === "granted") load();
+      current = button.dataset.consent === "clear" ? null : (button.dataset.consent as Choice);
+      saveChoice(current);
+      if (current === "granted") load();
       else stop();
+      if (current) {
+        show(false);
+        opener?.focus({ preventScroll: true });
+      } else {
+        show(true, "已清除選擇，目前不收集使用統計。");
+        banner.focus();
+      }
     });
   });
-  document.getElementById("consent-open")?.addEventListener("click", () => {
-    banner.hidden = false;
-    banner.querySelector<HTMLButtonElement>("[data-consent]")?.focus();
+  opener?.addEventListener("click", () => {
+    show(true, current ? `目前的選擇：${current === "granted" ? "同意" : "不同意"}` : "目前沒有選擇，不收集使用統計。");
+    banner?.focus();
   });
+  watchChoice(sync);
+  sync(loadChoice());
 }
