@@ -352,6 +352,10 @@ textarea#input-url:focus {
 }
 
 .content a,
+.page__footer a {
+  color: var(--accent);
+}
+
 .page__links {
   display: flex;
   flex-wrap: wrap;
@@ -361,10 +365,6 @@ textarea#input-url:focus {
 
 .page__links a {
   padding: 6px 0;
-}
-
-.page__footer a {
-  color: var(--accent);
 }
 
 .page__footer {
