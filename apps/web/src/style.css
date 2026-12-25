@@ -208,6 +208,10 @@ textarea#input-url:focus {
 }
 
 .card--custom summary,
+.card--rules {
+  margin-top: 24px;
+}
+
 .card--rules summary {
   cursor: pointer;
 }
