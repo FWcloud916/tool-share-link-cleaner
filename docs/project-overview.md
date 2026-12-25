@@ -83,7 +83,7 @@ apps/web (src/main.ts, browser)                Worker (worker/src/index.ts)
       │
       clean(final) again → render
                                         any other path (not /api/*) → env.ASSETS.fetch(req)
-                                        (apps/web/dist, single-page-application fallback)
+                                        (apps/web/dist, unknown paths → 404.html)
 ```
 
 A confirmed `WorkerUnavailableError` (network failure, malformed response, or an
@@ -95,7 +95,7 @@ is a normal, expected outcome and does **not** trigger this — only an unreacha
 broken API does.
 
 **Current state**: `wrangler.jsonc` configures the `assets` binding (`directory:
-./apps/web/dist`, `binding: ASSETS`, `not_found_handling: single-page-application`,
+./apps/web/dist`, `binding: ASSETS`, `not_found_handling: 404-page`,
 `run_worker_first: ["/api/*"]`) and a `ratelimits` binding (`RESOLVE_LIMITER`, 30
 requests / 60s, keyed by `cf-connecting-ip`). `worker/src/index.ts` implements the full
 routing shown above. `apps/web/dist` is a real Vite build output (`pnpm -C apps/web
@@ -265,8 +265,8 @@ not a check that can be strengthened away.
 
 ### Worker — all other paths
 
-Fall through to `env.ASSETS.fetch(req)`, serving `apps/web/dist` as a single-page
-application (`wrangler.jsonc` `assets.not_found_handling`). `run_worker_first: ["/api/*"]`
+Fall through to `env.ASSETS.fetch(req)`, serving `apps/web/dist`. Unknown paths
+get `404.html` with status 404 (`wrangler.jsonc` `assets.not_found_handling`). `run_worker_first: ["/api/*"]`
 ensures `/api/resolve` is never shadowed by asset routing. `apps/web/dist` is a real
 Vite build output — see §3.
 
@@ -408,7 +408,7 @@ A single root-level `wrangler.jsonc` is the entire configuration surface today:
 `name`, `main: worker/src/index.ts`, `compatibility_date: 2026-07-16`,
 `compatibility_flags: ["nodejs_compat"]`, `observability.enabled: false` (inline
 comment marking it deliberate for privacy — see §9), an `assets` block (`directory:
-./apps/web/dist`, `binding: ASSETS`, `not_found_handling: single-page-application`,
+./apps/web/dist`, `binding: ASSETS`, `not_found_handling: 404-page`,
 `run_worker_first: ["/api/*"]`), and a `ratelimits` block (`RESOLVE_LIMITER`, simple
 rate limit of 30 requests per 60 seconds, `namespace_id: "1001"`). There is no secrets
 management, no per-environment config, and no IaC beyond this file.

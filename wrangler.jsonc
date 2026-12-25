@@ -15,7 +15,8 @@
   "assets": {
     "directory": "./apps/web/dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    // 只有一頁，不存在的網址必須回 404（apps/web/public/404.html），否則會被當成重複頁面。
+    "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
   "ratelimits": [
