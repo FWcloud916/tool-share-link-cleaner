@@ -25,7 +25,7 @@ paste. See [link-cleaner-plan.md](link-cleaner-plan.md) §1 for the full rationa
 
 ### Prerequisites
 
-- Node >= 20 (`package.json` `engines`)
+- Node >= 22.19.0 (`package.json` `engines`)
 - pnpm 11.8.0 (pinned via `packageManager`; this repo verified against Node v24.13.0 / pnpm 11.8.0)
 
 ### Setup

@@ -50,10 +50,10 @@ This is a pnpm workspace monorepo (`pnpm-workspace.yaml`: `packages/*`, `apps/*`
 
 | Surface | Stack | Evidence |
 |---|---|---|
-| Workspace root | pnpm 11.8.0 (pinned via `packageManager`), Node >= 20 (`engines`) | `package.json` |
+| Workspace root | pnpm 11.8.0 (pinned via `packageManager`), Node >= 22.19.0 (`engines`) | `package.json` |
 | `packages/core` | TypeScript (strict, ES2022 target, ESNext modules, Bundler resolution, `resolveJsonModule`), zero runtime dependencies, vitest ^4.1.0 for tests | `packages/core/package.json`, `packages/core/tsconfig.json` |
-| `worker` | Cloudflare Workers via `wrangler` ^4.115.0 (installed: 4.115.0, confirmed with `wrangler --version`), `nodejs_compat` compatibility flag, `compatibility_date: 2026-07-16`; test runner `vitest` ^4.1.0 + `@cloudflare/vitest-pool-workers` ^0.19.0, configured via `cloudflareTest` passed into `defineConfig({ plugins: [...] })` (`worker/vitest.config.ts`) — note for anyone recalling an older API: this is a newer `@cloudflare/vitest-pool-workers` major than the earlier `defineWorkersConfig` shape; runs tests inside a real `workerd` instance rather than mocking it; type defs from `@cloudflare/workers-types` ^5.20260730.1 plus the ambient `Env` type generated into the gitignored `worker/worker-configuration.d.ts` by `wrangler types` (run via the package's `pretest`/`dev`/`deploy` scripts — `pnpm -C worker types` to run it standalone); depends on `@link-cleaner/core` as a `workspace:*` dependency | `worker/package.json`, `worker/tsconfig.json`, `worker/vitest.config.ts`, `worker/src/index.ts` header comment |
-| `apps/web` | Vanilla TypeScript (no framework) + Vite ^8.1.5, TypeScript ^7.0.2 (devDependency only — `tsc` is not run as a build step; Vite handles transpilation), same-origin with the Worker in production via the `assets` binding; `vite dev` proxies `/api/*` to `http://localhost:8787` (`apps/web/vite.config.ts`) for local development against a real `wrangler dev`; depends on `@link-cleaner/core` as a `workspace:*` dependency; no test runner configured | `apps/web/package.json`, `apps/web/vite.config.ts`, `apps/web/tsconfig.json` |
+| `worker` | Cloudflare Workers via `wrangler` ^4.177.0 (installed: 4.177.0, confirmed with `wrangler --version`), `nodejs_compat` compatibility flag, `compatibility_date: 2026-07-16`; test runner `vitest` ^4.1.0 + `@cloudflare/vitest-plugin` ^0.19.0, configured via `cloudflareTest` passed into `defineConfig({ plugins: [...] })` (`worker/vitest.config.ts`) — note for anyone recalling an older API: this is a newer `@cloudflare/vitest-pool-workers` major than the earlier `defineWorkersConfig` shape; runs tests inside a real `workerd` instance rather than mocking it; type defs from `@cloudflare/workers-types` ^5.20260730.1 plus the ambient `Env` type generated into the gitignored `worker/worker-configuration.d.ts` by `wrangler types` (run via the package's `pretest`/`dev`/`deploy` scripts — `pnpm -C worker types` to run it standalone); depends on `@link-cleaner/core` as a `workspace:*` dependency | `worker/package.json`, `worker/tsconfig.json`, `worker/vitest.config.ts`, `worker/src/index.ts` header comment |
+| `apps/web` | Vanilla TypeScript (no framework) + Vite ^8.4.5, TypeScript ^7.0.2 (devDependency only — `tsc` is not run as a build step; Vite handles transpilation), same-origin with the Worker in production via the `assets` binding; `vite dev` proxies `/api/*` to `http://localhost:8787` (`apps/web/vite.config.ts`) for local development against a real `wrangler dev`; depends on `@link-cleaner/core` as a `workspace:*` dependency; no test runner configured | `apps/web/package.json`, `apps/web/vite.config.ts`, `apps/web/tsconfig.json` |
 
 No ESLint/Prettier/Biome config exists anywhere in the repo (checked at root,
 `packages/core/`, `worker/`, `apps/web/`) — see `docs/coding-style.md` module skip in
@@ -139,7 +139,7 @@ since nothing chains the two automatically (no root-level orchestration script).
 ```
 .
 ├── link-cleaner-plan.md      # Original planning doc (v0.2) — background, tested redirect behavior, rationale
-├── package.json              # Workspace root: name, engines (Node >=20), packageManager (pnpm 11.8.0)
+├── package.json              # Workspace root: name, engines (Node >=22.19.0), packageManager (pnpm 11.8.0)
 ├── pnpm-workspace.yaml       # Workspace globs: packages/*, apps/*, worker
 ├── pnpm-lock.yaml
 ├── wrangler.jsonc            # Worker deploy config: name, main entry, compatibility flags, observability off
@@ -163,14 +163,14 @@ since nothing chains the two automatically (no root-level orchestration script).
 │   │   ├── resolver.ts        # resolveRedirects(): hop-following loop, re-checks safety per hop, 5s/hop timeout
 │   │   ├── safety.ts          # isSafeUrl()/parseSafeUrl(): SSRF blocklist (private IPv4/IPv6 ranges, localhost, .internal/.local)
 │   │   └── cache.ts           # ResolveCache: isolate-local Map, TTL 1h, cap 500, LRU-ish eviction
-│   ├── test/                  # vitest-pool-workers suite — 19 passing tests (safety, resolver, handler)
+│   ├── test/                  # vitest-plugin suite — 19 passing tests (safety, resolver, handler)
 │   │   ├── index.test.ts
 │   │   ├── resolver.test.ts
 │   │   └── safety.test.ts
 │   ├── worker-configuration.d.ts  # Gitignored; regenerated by `wrangler types` — source of the ambient Env type
 │   ├── package.json           # dev / deploy / deploy:gate / test / types scripts
 │   ├── tsconfig.json
-│   └── vitest.config.ts       # cloudflareTest plugin (@cloudflare/vitest-pool-workers ^0.19), points at ../wrangler.jsonc
+│   └── vitest.config.ts       # cloudflareTest plugin (@cloudflare/vitest-plugin ^1.13), points at ../wrangler.jsonc
 └── apps/
     └── web/
         ├── index.html          # Single page shell: input textarea, output cards, rules-editor <details>
@@ -389,7 +389,7 @@ pnpm -C apps/web build         # vite build → apps/web/dist — run first; not
 pnpm -C worker dev             # pnpm types && wrangler dev --config ../wrangler.jsonc — local development
 pnpm -C worker deploy          # pnpm types && wrangler deploy --config ../wrangler.jsonc
 pnpm -C worker deploy:gate     # pnpm types && wrangler deploy --config ../wrangler.jsonc --temporary
-pnpm -C worker test            # pnpm types (pretest) && vitest run (via @cloudflare/vitest-pool-workers) — 19 tests
+pnpm -C worker test            # pnpm types (pretest) && vitest run (via @cloudflare/vitest-plugin) — 19 tests
 ```
 
 Note the `apps/web build` step is manual and not wired into any of the `worker`

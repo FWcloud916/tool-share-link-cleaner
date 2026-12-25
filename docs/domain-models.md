@@ -282,7 +282,7 @@ why this is the one legitimate persistent store in an otherwise storage-free sys
 Two vitest suites: `packages/core/test/*.test.ts` (`pnpm -C packages/core test`, 26
 tests — parser, rules precedence, cleaner, and the custom-param builder — plain
 vitest) and `worker/test/*.test.ts` (`pnpm -C worker test`, 19 tests, via
-`@cloudflare/vitest-pool-workers` ^0.19, configured through `cloudflareTest` passed to
+`@cloudflare/vitest-plugin` ^1.13, configured through `cloudflareTest` passed to
 `defineConfig({ plugins: [...] })` in `worker/vitest.config.ts` — this runs the suite
 inside a real `workerd` instance rather than mocking the Worker runtime).
 `apps/web` has no automated test suite; it was verified manually end-to-end in a real

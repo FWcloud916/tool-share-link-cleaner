@@ -17,9 +17,9 @@
     "@link-cleaner/core": "workspace:*"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.19.0",
+    "@cloudflare/vitest-plugin": "^1.13.2",
     "@cloudflare/workers-types": "^5.20260730.1",
-    "vitest": "^4.1.0",
-    "wrangler": "^4.115.0"
+    "vitest": "^4.1.12",
+    "wrangler": "^4.177.0"
   }
 }
