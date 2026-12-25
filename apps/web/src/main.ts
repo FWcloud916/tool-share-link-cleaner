@@ -115,6 +115,13 @@ async function handleInput(raw: string): Promise<void> {
       return;
     }
 
+    if (result.method === "direct") {
+      // No redirect came back, so the original URL is unknown. Keep the locally
+      // cleaned link and say so instead of claiming it was resolved.
+      setStatus(`這次沒有還原：網站沒有回傳轉址${removedNote ? `，已清理${removedNote}` : ""}。如果這是短連結，請稍後再貼一次。`);
+      return;
+    }
+
     const finalUrl = new URL(result.final);
     const finalCleaned = clean(finalUrl, rules);
     renderCleaned(finalCleaned.cleaned, { resolved: true });

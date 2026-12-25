@@ -53,7 +53,9 @@ async function handleResolve(req: Request, env: Env): Promise<Response> {
     return json(result, 502);
   }
 
-  cache.set(cacheKey, result);
+  // "direct" can also mean the site skipped its redirect this time, so it must
+  // not stick around either.
+  if (result.method === "redirect") cache.set(cacheKey, result);
   return json(result);
 }
 

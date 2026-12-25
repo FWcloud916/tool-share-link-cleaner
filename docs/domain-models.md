@@ -174,7 +174,7 @@ resolve if needed → clean again on the resolved URL → render), plus the opti
 ## 4. Worker Resolution & Safety Mechanism
 
 Implemented in `worker/src/resolver.ts`, `worker/src/safety.ts`, and
-`worker/src/cache.ts`; exercised by `worker/test/{resolver,safety,index}.test.ts` (19
+`worker/src/cache.ts`; exercised by `worker/test/{resolver,safety,index}.test.ts` (25
 tests). This is the one non-trivial business mechanism that lives outside `core` — it
 requires network access, which `core` is deliberately kept free of.
 
@@ -198,13 +198,23 @@ resolveRedirects(url)                         (worker/src/resolver.ts)
     │                                                            is a public URL that
     │                                                            redirects to a private one)
     │    2. fetch(current, { redirect: "manual", headers: <fresh Headers, custom UA> })
-    │    3. no Location header?  ──▶ done: method "redirect" (hops.length>0) or "direct"
+    │    3. no Location header?
+    │         hops.length>0            ──▶ done: method "redirect"
+    │         entry URL, not 404/410   ──▶ ask again after 150, 300, 600 ms (not a hop)
+    │         still none, status>=400  ──▶ failed / upstream_status_<code>
+    │         still none               ──▶ done: method "direct"
     │    4. Location present  ──▶ push to hops[], continue loop
     │  loop exhausted  ──▶ failed / hop_limit_exceeded
     ▼
-success  ──▶ ResolveCache.set(url, result)  ──▶ 200 { final, hops, method }
+redirect ──▶ ResolveCache.set(url, result)  ──▶ 200 { final, hops, method }
+direct   ──▶ NOT cached  ──▶ 200 { final, hops: [], method: "direct" }
 failure  ──▶ NOT cached  ──▶ 502 { final, hops, method: "failed", error }
 ```
+
+**Why "direct" is retried and never cached**: from Cloudflare's network, Threads
+answered 6 of 22 requests for the same `/share/` link without its redirect
+(2026-12-25), while the same request from a home connection always got a 302. Why
+Threads does this is unknown. `apps/web` must not report a "direct" result as resolved.
 
 **SSRF blocklist** (`isSafeUrl()`, `worker/src/safety.ts`): rejects non-`http(s)`
 schemes; `localhost` and `.localhost`/`.internal`/`.local` hostname suffixes; IPv4
@@ -281,7 +291,7 @@ why this is the one legitimate persistent store in an otherwise storage-free sys
 
 Two vitest suites: `packages/core/test/*.test.ts` (`pnpm -C packages/core test`, 26
 tests — parser, rules precedence, cleaner, and the custom-param builder — plain
-vitest) and `worker/test/*.test.ts` (`pnpm -C worker test`, 19 tests, via
+vitest) and `worker/test/*.test.ts` (`pnpm -C worker test`, 25 tests, via
 `@cloudflare/vitest-plugin` ^1.13, configured through `cloudflareTest` passed to
 `defineConfig({ plugins: [...] })` in `worker/vitest.config.ts` — this runs the suite
 inside a real `workerd` instance rather than mocking the Worker runtime).

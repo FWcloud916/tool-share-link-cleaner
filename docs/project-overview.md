@@ -163,7 +163,7 @@ since nothing chains the two automatically (no root-level orchestration script).
 │   │   ├── resolver.ts        # resolveRedirects(): hop-following loop, re-checks safety per hop, 5s/hop timeout
 │   │   ├── safety.ts          # isSafeUrl()/parseSafeUrl(): SSRF blocklist (private IPv4/IPv6 ranges, localhost, .internal/.local)
 │   │   └── cache.ts           # ResolveCache: isolate-local Map, TTL 1h, cap 500, LRU-ish eviction
-│   ├── test/                  # vitest-plugin suite — 19 passing tests (safety, resolver, handler)
+│   ├── test/                  # vitest-plugin suite — 25 passing tests (safety, resolver, handler)
 │   │   ├── index.test.ts
 │   │   ├── resolver.test.ts
 │   │   └── safety.test.ts
@@ -389,7 +389,7 @@ pnpm -C apps/web build         # vite build → apps/web/dist — run first; not
 pnpm -C worker dev             # pnpm types && wrangler dev --config ../wrangler.jsonc — local development
 pnpm -C worker deploy          # pnpm types && wrangler deploy --config ../wrangler.jsonc
 pnpm -C worker deploy:gate     # pnpm types && wrangler deploy --config ../wrangler.jsonc --temporary
-pnpm -C worker test            # pnpm types (pretest) && vitest run (via @cloudflare/vitest-plugin) — 19 tests
+pnpm -C worker test            # pnpm types (pretest) && vitest run (via @cloudflare/vitest-plugin) — 25 tests
 ```
 
 Note the `apps/web build` step is manual and not wired into any of the `worker`
